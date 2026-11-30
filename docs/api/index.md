@@ -2,6 +2,23 @@
 
 `acumen` is used through its command line. Each page below shows the same text as `acumen <command> --help`.
 
+```{toctree}
+:hidden: true
+
+init
+tasks
+prepare
+check
+fit
+ship
+epoch
+bench
+wiki
+improve
+report
+prices
+```
+
 ## Workflow
 
 The commands of a typical project, in the order you run them. See [Getting started](../getting_started.md) for a walkthrough.
@@ -66,22 +83,5 @@ report
 ## Utilities
 
 ```{acumen-commands}
-prices
-```
-
-```{toctree}
-:hidden: true
-
-init
-tasks
-prepare
-check
-fit
-ship
-epoch
-bench
-wiki
-improve
-report
 prices
 ```
