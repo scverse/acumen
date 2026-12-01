@@ -12,7 +12,8 @@ and this project adheres to [Semantic Versioning][].
 
 ### Fixed
 
-- Fixed transcripts and logs exposing the operator's home directory. The rendered `transcript.html`, `trajectory.json` and the live `logs/acumen-<command>-*.jsonl` now show it as `~`
+- Fixed missing `answer.md` files going unexplained when Claude ends a turn with background tasks running.
+- Fixed home directory exposure by showing the operator’s home path as `~` across files.
 
 ## [0.0.2]
 
