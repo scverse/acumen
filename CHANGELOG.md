@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning][].
 
 ### Fixed
 
+- Fixed false `acumen check` import failures by reading package names from `RECORD` when `top_level.txt` is missing.
+- Fixed premature timeouts on slow first imports by adding a `timeout` argument to `import_probe` and raising the default from 120 to 600 seconds.
 - Fixed missing `answer.md` files going unexplained when Claude ends a turn with background tasks running.
 - Fixed home directory exposure by showing the operator’s home path as `~` across files.
 
