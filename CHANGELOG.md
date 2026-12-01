@@ -12,7 +12,8 @@ and this project adheres to [Semantic Versioning][].
 
 ### Fixed
 
-- Fixed runs that lost their answer to a stopped background job being indistinguishable from runs that never tried. When a Claude agent ends its turn with background tasks still running and no `answer.md`, `result.json` now records `background_tasks_at_end` and says why in `error`, and `acumen fit` prints a warning. The benchmark prompt now also tells agents that background work is stopped when their turn ends
+- Fixed missing `answer.md` files going unexplained when Claude ends a turn with background tasks running.
+- Fixed home directory exposure by showing the operator’s home path as `~` across files.
 
 ## [0.0.2]
 
