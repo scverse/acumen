@@ -121,9 +121,31 @@ Keep these rules in mind when you write tasks.
   and describe its format, such as the separator, the order and the case.
 - **Do not name the package** in the prompt. `acumen` already tells the agent that decoupler is
   installed and that it should use it. The prompt only describes the analysis.
+- **Write the prompt like a lazy user.** Real users state what they want and leave the agent to
+  figure out the rest. Give the goal and the output format, but not the steps, the methods or the
+  parameters. A prompt such as "a few spots have missing coordinates, drop them first" gives
+  away what the agent should discover by itself. If the prompt leaves no room for mistakes, the
+  agent hits no friction, so the skill has nothing to learn. A high success rate without a skill,
+  even with a small model, usually means the prompts give the solution away. Rewrite such tasks
+  before you train or ship a skill on them.
+- **Watch out for randomness.** Exact-match grading breaks when the analysis is stochastic, for
+  example because of random seeds, sampling, clustering or nondeterministic hardware. This
+  happens even with steps that look deterministic. Ask for an answer that stays the same under
+  that noise, such as a final category or cell type instead of a raw score, and check it over
+  several replicates.
 - **Cover what matters to you.** A task is any functionality of the package that agents should
   perform correctly. `acumen` only optimizes the skill for the functionalities that have a task,
   so agents may keep failing at the ones that are left out.
+
+```{warning}
+**Keep the answers confidential.** Do not publish `tasks.yaml`, the reproducers in `tasks/`, the
+benchmark runs in `runs/`, the wiki, `training.csv` or `report.html`, for example by pushing the
+project to a public repository. All of them contain the answers, or enough to recover them.
+Future agents can find leaked answers online and copy them instead of using the package, and
+then the tasks can no longer measure anything. Only the shipped skill is meant to be public, so
+check it before shipping in case it quotes an answer. For the same reason, the answers in this
+tutorial are replaced by `<redacted>` and the reproducers only show their structure.
+```
 
 ```{important}
 Writing the tasks is the most important step in `acumen`. If the tasks are not meaningful, the
@@ -148,7 +170,7 @@ than tasks written with domain knowledge. The tasks in this tutorial were writte
 
           Report only the pathway names sorted by score (descending),
           separated by semicolons without spaces.
-      answer: MAPK;Estrogen;TGFb
+      answer: <redacted>
   valid:
       data: [progeny.csv]
       prompt: >
@@ -157,7 +179,7 @@ than tasks written with domain knowledge. The tasks in this tutorial were writte
 
           Report only the pathway names sorted by score (ascending),
           separated by semicolons without spaces.
-      answer: Trail;JAK-STAT;Estrogen
+      answer: <redacted>
   test:
       data: [hallmark.csv]
       prompt: >
@@ -166,8 +188,7 @@ than tasks written with domain knowledge. The tasks in this tutorial were writte
 
           Report only the pathway names sorted by score (descending),
           separated by semicolons without spaces.
-      answer: "KRAS_SIGNALING_DN;ALLOGRAFT_REJECTION;\
-          INTERFERON_GAMMA_RESPONSE;E2F_TARGETS;SPERMATOGENESIS"
+      answer: <redacted>
 ```
 
 The three splits ask for a different cell type, a different direction (most active or most
@@ -205,7 +226,7 @@ sets `hallmark.csv`.
           guinea pig to human.
 
           Pick the right answer and reply only the lowercase letter.
-      answer: d
+      answer: <redacted>
   valid:
       prompt: >
           I have a pig dataset, can I use the databases provided in
@@ -221,7 +242,7 @@ sets `hallmark.csv`.
           pig to human.
 
           Pick the right answer and reply only the lowercase letter.
-      answer: a
+      answer: <redacted>
   test:
       prompt: >
           I have a zebrafish dataset, could I use the databases in
@@ -238,11 +259,11 @@ sets `hallmark.csv`.
           d) No, only human data is possible.
 
           Pick the right answer and reply only the lowercase letter.
-      answer: b
+      answer: <redacted>
 ```
 
-Not every task needs code. This task checks whether the agent knows which organisms decoupler’s
-orthology conversion supports. The multiple-choice format keeps the answer to a single letter. The
+Not every task needs code. This task checks whether the agent knows which organisms decoupler can
+work with. The multiple-choice format keeps the answer to a single letter. The
 options change order between splits, so the skill cannot simply learn a letter. The field
 `needs_script: false` tells `acumen check` that this task has no reproducer.
 
@@ -263,7 +284,7 @@ tasks:
 
               Report only the pathway names sorted by score (descending),
               separated by semicolons without spaces.
-          answer: MAPK;Estrogen;TGFb
+          answer: <redacted>
       valid:
           data: [progeny.csv]
           prompt: >
@@ -272,7 +293,7 @@ tasks:
 
               Report only the pathway names sorted by score (ascending),
               separated by semicolons without spaces.
-          answer: Trail;JAK-STAT;Estrogen
+          answer: <redacted>
       test:
           data: [hallmark.csv]
           prompt: >
@@ -281,8 +302,7 @@ tasks:
 
               Report only the pathway names sorted by score (descending),
               separated by semicolons without spaces.
-          answer: "KRAS_SIGNALING_DN;ALLOGRAFT_REJECTION;\
-              INTERFERON_GAMMA_RESPONSE;E2F_TARGETS;SPERMATOGENESIS"
+          answer: <redacted>
 
     - id: species
       needs_script: false
@@ -301,7 +321,7 @@ tasks:
               guinea pig to human.
 
               Pick the right answer and reply only the lowercase letter.
-          answer: d
+          answer: <redacted>
       valid:
           prompt: >
               I have a pig dataset, can I use the databases provided in
@@ -317,7 +337,7 @@ tasks:
               pig to human.
 
               Pick the right answer and reply only the lowercase letter.
-          answer: a
+          answer: <redacted>
       test:
           prompt: >
               I have a zebrafish dataset, could I use the databases in
@@ -334,7 +354,7 @@ tasks:
               d) No, only human data is possible.
 
               Pick the right answer and reply only the lowercase letter.
-          answer: b
+          answer: <redacted>
 ```
 
 :::
@@ -413,96 +433,28 @@ wrong.
 
 To check a code task, give each of its splits a **reproducer** at `tasks/<id>-<split>.py`. The
 reproducer redoes the analysis and writes its answer to `answer.md`, just like an agent does in a
-benchmark run. This is the reproducer for the `train` split of `scell`.
+benchmark run. Every reproducer follows the same structure.
 
 ```python
 # tasks/scell-train.py
 import anndata as ad
-import decoupler as dc
 import pandas as pd
 
-# Read the dataset and the PROGENy network
+# Read the data files listed for this split
 adata = ad.read_h5ad("pbmc3k.h5ad")
 net = pd.read_csv("progeny.csv")
 
-# Infer pathway activities
-dc.mt.ulm(data=adata, net=net)
+# ... the analysis that answers the prompt ...
+answer = ...
 
-# Rank pathways per cell type against the rest
-score = dc.pp.get_obsm(adata, key="score_ulm")
-df = dc.tl.rankby_group(
-    adata=score,
-    groupby="celltype",
-    reference="rest",
-    method="t-test_overestim_var",
-)
-
-# Write the top 3 pathways for CD4 T cells
-top = df[df.group == "CD4 T cells"].sort_values("stat", ascending=False)
+# Write the answer in the format the prompt asks for
 with open("answer.md", "w") as f:
-    f.write(";".join(top.head(3)["name"]))
+    f.write(answer)
 ```
 
-The `valid` and `test` reproducers only change the cell type, the sort direction, the number of
-pathways and the network.
-
-:::{dropdown} `tasks/scell-valid.py`
-```python
-import anndata as ad
-import decoupler as dc
-import pandas as pd
-
-# Read the dataset and the PROGENy network
-adata = ad.read_h5ad("pbmc3k.h5ad")
-net = pd.read_csv("progeny.csv")
-
-# Infer pathway activities
-dc.mt.ulm(data=adata, net=net)
-
-# Rank pathways per cell type against the rest
-score = dc.pp.get_obsm(adata, key="score_ulm")
-df = dc.tl.rankby_group(
-    adata=score,
-    groupby="celltype",
-    reference="rest",
-    method="t-test_overestim_var",
-)
-
-# Write the top 3 pathways for Megakaryocytes
-top = df[df.group == "Megakaryocytes"].sort_values("stat", ascending=True)
-with open("answer.md", "w") as f:
-    f.write(";".join(top.head(3)["name"]))
-```
-:::
-
-:::{dropdown} `tasks/scell-test.py`
-```python
-import anndata as ad
-import decoupler as dc
-import pandas as pd
-
-# Read the dataset and the hallmark gene sets
-adata = ad.read_h5ad("pbmc3k.h5ad")
-net = pd.read_csv("hallmark.csv")
-
-# Infer pathway activities
-dc.mt.ulm(data=adata, net=net)
-
-# Rank pathways per cell type against the rest
-score = dc.pp.get_obsm(adata, key="score_ulm")
-df = dc.tl.rankby_group(
-    adata=score,
-    groupby="celltype",
-    reference="rest",
-    method="t-test_overestim_var",
-)
-
-# Write the top 5 pathways for B cells
-top = df[df.group == "B cells"].sort_values("stat", ascending=False)
-with open("answer.md", "w") as f:
-    f.write(";".join(top.head(5)["name"]))
-```
-:::
+Write one reproducer for each split, `tasks/scell-train.py`, `tasks/scell-valid.py` and
+`tasks/scell-test.py`. They read the data files of their split and answer its prompt. Like the
+answers, the real reproducers are left out of this tutorial, because they contain the solution.
 
 The `species` task has `needs_script: false`, so it has no reproducers. Now run `acumen check`.
 
@@ -653,6 +605,9 @@ example_decoupler/
 ├── training.csv         # new: the training curve, one row per epoch
 └── report.html          # new: the report
 ```
+
+`runs/`, `wiki/`, `training.csv` and `report.html` contain the answers of the tasks. Keep them
+private, as explained in [Write the tasks](#write-the-tasks).
 
 Each step of an epoch is also a command of its own (`acumen bench`, `acumen wiki` and
 `acumen improve`), and `acumen epoch` runs one full epoch. Use `--feedback` to give the improver your own notes. The
