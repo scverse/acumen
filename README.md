@@ -95,7 +95,7 @@ If you found a bug, please use the [issue tracker][].
 
 ## Citation
 
-> t.b.a
+> Badia-i-Mompel, P., Dicks, S., Treis, T., Theis, F. J. & Kundaje, A. acumen: optimizing package-specific agentic skills. arXiv 2612.27552 (2026). https://doi.org/10.48550/arXiv.2612.27552
 
 [uv]: https://github.com/astral-sh/uv
 [scverse discourse]: https://discourse.scverse.org/
