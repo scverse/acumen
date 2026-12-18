@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning][].
 [keep a changelog]: https://keepachangelog.com/
 [semantic versioning]: https://semver.org/
 
-## [Unreleased]
+## [0.0.3]
 
 ### Fixed
 
@@ -16,6 +16,9 @@ and this project adheres to [Semantic Versioning][].
 - Fixed premature timeouts on slow first imports by adding a `timeout` argument to `import_probe` and raising the default from 120 to 600 seconds.
 - Fixed missing `answer.md` files going unexplained when Claude ends a turn with background tasks running.
 - Fixed home directory exposure by showing the operator’s home path as `~` across files.
+
+### Changed
+- Added the citation to the preprint: https://doi.org/10.48550/arXiv.2612.27552
 
 ## [0.0.2]
 
