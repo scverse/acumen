@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning][].
 - Fixed home directory exposure by showing the operator’s home path as `~` across files.
 
 ### Changed
+
 - Added the citation to the preprint: https://doi.org/10.48550/arXiv.2612.27552
 
 ## [0.0.2]
